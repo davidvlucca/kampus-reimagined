@@ -19,6 +19,11 @@ export function formatDate(value: string, opts: { short?: boolean; now?: Date } 
   return (opts.short && sameYear ? shortDate : dateFormat).format(date);
 }
 
+const longDate = new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long" });
+
+/** "Thursday 5 November". */
+export const todayLabel = (now: Date = new Date()) => longDate.format(now);
+
 /** "3 hours ago", "yesterday"... */
 export function timeAgo(iso: string, now: Date = new Date()): string {
   const date = parseDate(iso);

@@ -195,6 +195,38 @@ test("se marcar uma tarefa falha, a caixa volta ao que estava", async ({ page })
   await expect(task).not.toBeChecked();
 });
 
+test("se guardar a edição de uma tarefa falha, o diálogo fica aberto com o que se escreveu, mesmo com um prazo que a mudava de grupo", async ({ page }) => {
+  const TITLE = "Pick an idea for your first project";
+  await loginAs(page, "student");
+  await page.goto("/app/tasks");
+  await expect(page.getByRole("checkbox", { name: new RegExp(TITLE) })).toBeVisible();
+  await page.route(/\/api\/tasks\/[^/]+$/, (route) => route.fulfill({ status: 500, contentType: "application/json", body: JSON.stringify({ error: "Boom" }) }));
+
+  // No telemóvel o "Edit" está no menu da linha.
+  const edit = page.getByRole("button", { name: `Edit "${TITLE}"` });
+  if (await edit.isVisible()) await edit.click();
+  else {
+    await page.getByRole("button", { name: `More actions for "${TITLE}"` }).click();
+    await page.getByRole("menuitem", { name: "Edit" }).click();
+  }
+  // A tarefa não tem prazo ("No date"): com este passava para "Later".
+  const dialog = page.getByRole("dialog", { name: "Edit task" });
+  await dialog.getByLabel("Due date").fill("2099-01-01");
+  await dialog.getByRole("button", { name: "Save" }).click();
+
+  await expect(page.getByText("Couldn't save the task").first()).toBeVisible();
+  await expect(dialog.getByLabel("Due date")).toHaveValue("2099-01-01");
+});
+
+test("um duplo clique no Log out sai uma vez só, sem erro", async ({ page }) => {
+  await loginAs(page, "student");
+  await page.goto("/app");
+  await page.getByRole("button", { name: "Log out" }).filter({ visible: true }).dblclick();
+  await expect(page).toHaveURL(/\/login\/student$/);
+  await expect(page.getByText("You're logged out").first()).toBeVisible();
+  await expect(page.getByText("Couldn't log out")).toHaveCount(0);
+});
+
 test("com a sessão caída a meio, o pedido seguinte leva ao login com o aviso", async ({ page }) => {
   await loginAs(page, "student");
   await page.goto("/app/tasks");

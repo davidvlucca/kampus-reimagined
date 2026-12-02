@@ -1,6 +1,6 @@
 import type { Task } from "@kampus/shared";
 import { describe, expect, it } from "vitest";
-import { countSummary, groupTasks } from "./taskGroups.ts";
+import { checklistSteps, countSummary, groupTasks } from "./taskGroups.ts";
 
 const task = (id: string, dueDate: string | null, done = false): Task => ({
   id,
@@ -50,6 +50,15 @@ describe("groupTasks", () => {
 
   it("sem tarefas não há grupos", () => {
     expect(groupTasks([], now)).toEqual({ groups: [], done: [] });
+  });
+});
+
+describe("checklistSteps", () => {
+  it("conta as tarefas mais a visita", () => {
+    const tasks = [task("a", null, true), task("b", null)];
+    expect(checklistSteps(tasks, false)).toEqual({ total: 3, done: 1 });
+    expect(checklistSteps(tasks, true)).toEqual({ total: 3, done: 2 });
+    expect(checklistSteps([], false)).toEqual({ total: 1, done: 0 });
   });
 });
 

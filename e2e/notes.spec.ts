@@ -137,10 +137,9 @@ test("a mesma nota noutro separador sem alterações passa a mostrar o texto gua
   await expect.poll(async () => (await apiNote(a, id)).title).toBe("Questions for the TA (answered)");
   await expect.poll(async () => (await apiNote(a, id)).body).toBe("- Ask in the lab chat first.\n- Hand in exercises on the portal.");
 
-  // Não há refetch ao focar (refetchOnWindowFocus: false) nem polling: o B só vê a nota nova quando
-  // a volta a abrir dentro da app (mostra a cache e o refetch da montagem atualiza o formulário).
-  await leaveEditor(b, DAY1);
-  await b.getByRole("link", { name: new RegExp(`^${QUESTIONS}`) }).click();
+  // Voltar ao separador B volta a pedir a nota aberta (refetchOnWindowFocus no useNote): sem isso
+  // o editor ficava com o texto antigo e a escrita seguinte pisava o que o A guardou.
+  await b.evaluate(() => window.dispatchEvent(new Event("visibilitychange")));
   await expect(titleField(b)).toHaveValue("Questions for the TA (answered)");
   await expect(bodyField(b)).toHaveValue("- Ask in the lab chat first.\n- Hand in exercises on the portal.");
   await expect(saved(b)).toBeVisible();

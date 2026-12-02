@@ -288,9 +288,8 @@ interface ListProps {
 function StudentList(props: ListProps) {
   const { rows, visible, status, onStatus, sender } = props;
   const nudge = rows.filter((r) => needsNudge(r.progress.status));
-  // O lembrete a todos de uma vez: em BCC, com as tarefas em atraso de qualquer um deles.
-  const overdue = [...new Map(nudge.flatMap((r) => r.progress.overdue).map((a) => [a.id, a])).values()];
-  const nudgeHref = mailto(groupReminder(overdue, sender, window.location.origin), { bcc: nudge.map((r) => r.student.email) });
+  // O lembrete a todos de uma vez, em BCC.
+  const nudgeHref = mailto(groupReminder(nudge, sender, window.location.origin), { bcc: nudge.map((r) => r.student.email) });
   const counts = Object.fromEntries(STATUS_ORDER.map((s) => [s, rows.filter((r) => r.progress.status === s).length]));
 
   const chips: { value: StatusFilter; label: string; count: number }[] = [

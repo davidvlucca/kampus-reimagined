@@ -68,12 +68,14 @@ export function readImport(text: string, cohortId: string): ImportRow[] {
   const rows = splitCsv(text)
     .map((cells, i) => ({ cells, line: i + 1 }))
     .filter((r) => notEmpty(r.cells));
-  const hasHeader = rows[0]?.cells.some((c) => c.toLowerCase().replace(/\s/g, "") === "email") ?? false;
+  const hasHeader = rows[0]?.cells.some((c) => c.toLowerCase().replace(/[\s-]/g, "") === "email") ?? false;
   const seen = new Set<string>();
   return rows.slice(hasHeader ? 1 : 0).map(({ cells, line }) => {
     const [firstName = "", lastName = "", email = "", password = ""] = cells;
     const base = { line, firstName, lastName, email };
     if (cells.length < 4) return { ...base, error: "Needs 4 columns: first name, last name, email, password", input: null };
+    // Uma vírgula dentro da password partia-a em duas células e a segunda perdia-se sem aviso.
+    if (cells.slice(4).some((c) => c !== "")) return { ...base, error: "Too many columns: put a password with a comma in quotes", input: null };
     const parsed = createStudentSchema.safeParse({ firstName, lastName, email, password, cohortId });
     if (!parsed.success) {
       const issue = parsed.error.issues[0]!;

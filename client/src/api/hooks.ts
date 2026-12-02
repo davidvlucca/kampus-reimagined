@@ -150,13 +150,14 @@ export function useUpdateTask() {
   return useMutation({
     mutationFn: async ({ id, ...input }: UpdateTaskInput & { id: string }) =>
       (await api<{ task: Task }>(`/tasks/${id}`, { method: "PATCH", body: input })).task,
-    // Atualiza a caixa logo (otimista) e repõe se a API falhar.
-    onMutate: async ({ id, ...input }) => {
+    // Atualiza a caixa logo (otimista) e repõe se a API falhar. Só a caixa: um título ou um prazo
+    // novo podia mudar a tarefa de grupo, e a linha desmontava com o diálogo de editar ainda aberto
+    // (se a API falhasse, perdia-se o erro e o que se tinha escrito).
+    onMutate: async ({ id, done, title, dueDate }) => {
+      if (done === undefined || title !== undefined || dueDate !== undefined) return;
       await qc.cancelQueries({ queryKey: keys.tasks });
       const previous = qc.getQueriesData<Task[]>({ queryKey: keys.tasks });
-      qc.setQueriesData<Task[]>({ queryKey: keys.tasks }, (list) =>
-        list?.map((t) => (t.id === id ? { ...t, ...input, dueDate: input.dueDate === undefined ? t.dueDate : input.dueDate } : t)),
-      );
+      qc.setQueriesData<Task[]>({ queryKey: keys.tasks }, (list) => list?.map((t) => (t.id === id ? { ...t, done } : t)));
       return { previous };
     },
     onError: (_error, _vars, context) => context?.previous.forEach(([key, data]) => qc.setQueryData(key, data)),
@@ -189,6 +190,8 @@ export function useNote(id: string | undefined) {
     queryKey: keys.note(id ?? ""),
     queryFn: async () => (await api<{ note: Note }>(`/notes/${id}`)).note,
     enabled: Boolean(id),
+    // Como a lista: sem isto o editor ficava com o texto antigo e a escrita seguinte pisava o que outro separador guardou.
+    refetchOnWindowFocus: true,
   });
 }
 
@@ -206,6 +209,8 @@ export function useUpdateNote() {
     mutationFn: async ({ id, ...input }: UpdateNoteInput & { id: string }) =>
       (await api<{ note: Note }>(`/notes/${id}`, { method: "PATCH", body: input })).note,
     onSuccess: async (note) => {
+      // Um pedido da nota a meio (ao voltar ao separador) podia chegar depois, com o texto de antes desta gravação.
+      await qc.cancelQueries({ queryKey: keys.note(note.id), exact: true });
       qc.setQueryData(keys.note(note.id), note);
       // Só a cache: voltar a pedir a lista a cada gravação automática descarregava todas as notas, com o texto todo.
       // A editada passa para cima, como no servidor (por data de edição).

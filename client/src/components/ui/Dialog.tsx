@@ -82,13 +82,12 @@ export interface ConfirmDialogProps {
   description: ReactNode;
   confirmLabel: string;
   cancelLabel?: string;
-  tone?: "danger" | "primary";
   /** Pode ser assíncrona: o botão fica a carregar e o dialog só fecha no fim. */
   onConfirm: () => void | Promise<void>;
 }
 
 /** Confirmação de uma ação irreversível (ex.: apagar). O foco começa no "Cancel". */
-export function ConfirmDialog({ open, onOpenChange, title, description, confirmLabel, cancelLabel = "Cancel", tone = "danger", onConfirm }: ConfirmDialogProps) {
+export function ConfirmDialog({ open, onOpenChange, title, description, confirmLabel, cancelLabel = "Cancel", onConfirm }: ConfirmDialogProps) {
   const [busy, setBusy] = useState(false);
   // O `busy` só desativa o botão no re-render seguinte: um duplo clique apagava duas vezes
   // (e o segundo dava "not found" logo a seguir ao "deleted").
@@ -120,7 +119,7 @@ export function ConfirmDialog({ open, onOpenChange, title, description, confirmL
                 {cancelLabel}
               </Button>
             </AlertDialogPrimitive.Cancel>
-            <Button variant={tone === "danger" ? "danger" : "primary"} loading={busy} onClick={confirm}>
+            <Button variant="danger" loading={busy} onClick={confirm}>
               {confirmLabel}
             </Button>
           </div>
