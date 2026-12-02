@@ -29,6 +29,12 @@ export function groupTasks(tasks: Task[], now: Date = new Date()): { groups: Tas
   return { groups, done };
 }
 
+/** O "N of M steps done" do Home e do perfil: as tarefas mais a visita. */
+export const checklistSteps = (tasks: Task[], tourDone: boolean) => ({
+  total: tasks.length + 1,
+  done: tasks.filter((t) => t.done).length + (tourDone ? 1 : 0),
+});
+
 /** "6 to do · 1 done". */
 export function countSummary(open: number, done: number): string {
   return `${open} to do · ${done} done`;

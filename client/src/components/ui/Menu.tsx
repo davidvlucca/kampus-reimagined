@@ -4,8 +4,6 @@ import { cn } from "../../lib/cn.ts";
 export interface MenuItem {
   label: string;
   icon?: ReactNode;
-  /** Texto curto por baixo do rótulo (fica no nome acessível como descrição). */
-  description?: string;
   tone?: "default" | "danger";
   onSelect: () => void;
 }
@@ -114,10 +112,7 @@ export function Menu({ label, icon, items, className }: { label: string; icon: R
               )}
             >
               {item.icon}
-              <span className="min-w-0">
-                {item.label}
-                {item.description && <span className="mt-0.5 block text-xs font-normal text-muted">{item.description}</span>}
-              </span>
+              <span className="min-w-0">{item.label}</span>
             </button>
           ))}
         </div>

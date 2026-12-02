@@ -2,13 +2,14 @@ import { changePasswordSchema, DEMO_ACCOUNT_MESSAGES, updateProfileSchema, type 
 import { ArrowRight, BadgeCheck, CheckCircle2, KeyRound, ListChecks, Lock, LogOut, Map as MapIcon, UserRound, Users } from "lucide-react";
 import { useRef, useState, type FormEvent, type ReactNode } from "react";
 import { flushSync } from "react-dom";
-import { Link, useNavigate } from "react-router";
+import { Link } from "react-router";
 import { ApiRequestError, errorMessage, fieldErrors } from "../../api/client.ts";
-import { useChangePassword, useContacts, useCurrentUser, useLogout, useTasks, useUpdateProfile } from "../../api/hooks.ts";
-import { loginPath } from "../../components/layout/paths.ts";
+import { useChangePassword, useContacts, useCurrentUser, useTasks, useUpdateProfile } from "../../api/hooks.ts";
+import { useSignOut } from "../../components/layout/useSignOut.ts";
 import { Avatar, Badge, Button, buttonClasses, Card, CardBody, CardHeader, Input, PageHeader, ProgressBar, Skeleton, useToast } from "../../components/ui/index.ts";
 import { cn } from "../../lib/cn.ts";
 import { isProgramManager } from "../contacts/contactGroups.ts";
+import { checklistSteps } from "../student/taskGroups.ts";
 import { formatDate, fullName } from "../../lib/format.ts";
 import { useSubmitLock } from "../../lib/submitLock.ts";
 import { issuesByField } from "../../lib/issues.ts";
@@ -239,8 +240,7 @@ function ChecklistRow({ tourDone }: { tourDone: boolean }) {
     );
   else if (all.isLoadingError) summary = <p className="text-sm text-muted">Couldn't load your tasks.</p>;
   else {
-    const total = all.data.length + 1;
-    const done = all.data.filter((t) => t.done).length + (tourDone ? 1 : 0);
+    const { total, done } = checklistSteps(all.data, tourDone);
     const next = all.data.find((t) => !t.done);
     summary = (
       <>
@@ -310,18 +310,7 @@ function EmailHint() {
 
 export function ProfilePage() {
   const user = useCurrentUser();
-  const logout = useLogout();
-  const navigate = useNavigate();
-  const toast = useToast();
-
-  const signOut = () =>
-    logout.mutate(undefined, {
-      onSuccess: () => {
-        navigate(loginPath(user.role), { replace: true });
-        toast({ title: "You're logged out", tone: "info" });
-      },
-      onError: (e) => toast({ title: "Couldn't log out", description: errorMessage(e), tone: "error" }),
-    });
+  const { signOut, isPending } = useSignOut(user.role);
 
   const student = user.role === "student";
   // Ecrã largo: duas colunas com posições fixas. No telemóvel fica a ordem do DOM (resumo,
@@ -340,7 +329,7 @@ export function ProfilePage() {
         <PasswordForm email={user.email} className={`self-start ${place.password}`} />
         <Button
           variant="secondary"
-          loading={logout.isPending}
+          loading={isPending}
           icon={<LogOut aria-hidden className="size-4" />}
           onClick={signOut}
           className={`w-full self-start ${WRAP} ${place.logout}`}

@@ -5,13 +5,13 @@ import { errorMessage, fieldErrors } from "../../api/client.ts";
 import { openTasks, useCreateTask, useCurrentUser, useNotes, useTasks } from "../../api/hooks.ts";
 import { Button, buttonClasses, Card, CardBody, CardHeader, EmptyState, ErrorState, Input, PageHeader, ProgressBar, Skeleton, SkeletonList, useToast } from "../../components/ui/index.ts";
 import { cn } from "../../lib/cn.ts";
-import { editedAt } from "../../lib/format.ts";
+import { editedAt, todayLabel } from "../../lib/format.ts";
 import { useSubmitLock } from "../../lib/submitLock.ts";
 import { excerpt } from "./noteText.ts";
 import { Pomodoro } from "./Pomodoro.tsx";
+import { checklistSteps } from "./taskGroups.ts";
 import { TaskItem } from "./TaskItem.tsx";
 
-const longDate = new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long" });
 const linkClass = "inline-flex items-center gap-1 text-sm font-semibold text-kampus-blue hover:underline";
 
 /**
@@ -20,7 +20,7 @@ const linkClass = "inline-flex items-center gap-1 text-sm font-semibold text-kam
  */
 export function DashboardPage() {
   const user = useCurrentUser();
-  const [today] = useState(() => longDate.format(new Date()));
+  const [today] = useState(() => todayLabel());
   const tourDone = Boolean(user.tourCompletedAt);
 
   return (
@@ -101,8 +101,7 @@ function Progress({ tourDone }: { tourDone: boolean }) {
   }
   // O erro já aparece na lista, por baixo: aqui não se repete.
   if (tasks.isLoadingError) return null;
-  const total = tasks.data.length + 1;
-  const done = tasks.data.filter((t) => t.done).length + (tourDone ? 1 : 0);
+  const { total, done } = checklistSteps(tasks.data, tourDone);
   return (
     <div className={box}>
       <p className="text-sm text-muted sm:text-end">

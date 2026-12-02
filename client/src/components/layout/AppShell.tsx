@@ -1,31 +1,16 @@
 import type { Role } from "@kampus/shared";
 import { LogOut } from "lucide-react";
 import { useEffect, useRef, type RefObject } from "react";
-import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router";
-import { errorMessage } from "../../api/client.ts";
-import { useCurrentUser, useLogout } from "../../api/hooks.ts";
+import { Link, NavLink, Outlet, useLocation } from "react-router";
+import { useCurrentUser } from "../../api/hooks.ts";
 import { cn } from "../../lib/cn.ts";
-import { Avatar, IconButton, Logo, useToast } from "../ui/index.ts";
+import { Avatar, IconButton, Logo } from "../ui/index.ts";
 import { HOME, NAV } from "./nav.ts";
-import { loginPath } from "./paths.ts";
-
-function useSignOut(role: Role) {
-  const logout = useLogout();
-  const navigate = useNavigate();
-  const toast = useToast();
-  return () =>
-    logout.mutate(undefined, {
-      onSuccess: () => {
-        navigate(loginPath(role), { replace: true });
-        toast({ title: "You're logged out", tone: "info" });
-      },
-      onError: (e) => toast({ title: "Couldn't log out", description: errorMessage(e), tone: "error" }),
-    });
-}
+import { useSignOut } from "./useSignOut.ts";
 
 function Sidebar({ role }: { role: Role }) {
   const user = useCurrentUser();
-  const signOut = useSignOut(role);
+  const { signOut } = useSignOut(role);
   return (
     // A coluna estica com a página (fundo no tom final do gradiente); o painel com o gradiente fica preso ao topo.
     <div className="hidden w-64 shrink-0 bg-kampus-indigo lg:block">
@@ -74,7 +59,7 @@ function Sidebar({ role }: { role: Role }) {
 
 function MobileTopBar({ role, barRef }: { role: Role; barRef: RefObject<HTMLElement | null> }) {
   const user = useCurrentUser();
-  const signOut = useSignOut(role);
+  const { signOut } = useSignOut(role);
   return (
     // Altura mínima e não fixa, com quebra de linha: com o texto a 200% os botões passam para
     // baixo do logótipo em vez de saírem do ecrã.

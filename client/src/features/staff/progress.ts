@@ -165,15 +165,11 @@ export const percent = (value: number, total: number) => (total > 0 ? Math.round
 
 const weekdayDate = new Intl.DateTimeFormat("en-GB", { weekday: "short", day: "numeric", month: "short" });
 const weekdayLong = new Intl.DateTimeFormat("en-GB", { weekday: "long" });
-const longDate = new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long" });
 
 const parseKey = (key: string) => new Date(`${key}T00:00:00`);
 
 /** "Mon 9 Nov" (data local, sem fusos). */
 export const dayLabel = (key: string) => weekdayDate.format(parseKey(key));
-
-/** "Thursday 5 November". */
-export const todayLabel = (now: Date = new Date()) => longDate.format(now);
 
 /**
  * Onde cai uma data na vida da turma: "D-14" antes do início, "Day 1" no primeiro dia,
