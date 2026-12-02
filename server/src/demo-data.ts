@@ -86,7 +86,7 @@ const slug = (s: string) =>
 export interface SeedOptions {
   /** "Hoje" do seed, YYYY-MM-DD. */
   today?: string;
-  /** O instante do seed (por omissão, agora): nenhum carimbo fica depois dele. */
+  /** O instante do seed (por omissão, agora): nenhum carimbo calculado aqui fica depois dele. */
   now?: Date;
   /** Hash de DEMO_PASSWORD já calculado (o resetDemo calcula-o fora da transação). */
   passwordHash?: string;
