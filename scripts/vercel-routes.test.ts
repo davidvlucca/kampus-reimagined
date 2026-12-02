@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { readdirSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import {
   isKnownSpaPath,
   LOGIN_REDIRECT,
@@ -33,7 +33,31 @@ const KNOWN = [
 
 const UNKNOWN = ["/nope", "/app/nope", "/login", "/login/admin", "/staff/students/123", "/staff/assignments/123", "/app/notes/1/extra", "/wp-admin"];
 
+/**
+ * As rotas de client/src/router.tsx, lidas do ficheiro: a lista KNOWN é copiada à mão, por isso
+ * uma rota nova que faltasse em SPA_ROUTES passava nos testes e saía em produção com 404.
+ * shortcut: lê os `path: "..."` do texto e junta os relativos ao último caminho absoluto; chega enquanto os filhos vierem logo a seguir ao pai.
+ */
+function routerPaths(): string[] {
+  const source = readFileSync(new URL("../client/src/router.tsx", import.meta.url), "utf8");
+  let parent = "";
+  const paths: string[] = [];
+  for (const [, path] of source.matchAll(/\bpath: "([^"]+)"/g)) {
+    if (!path || path === "*") continue;
+    if (path.startsWith("/")) parent = path;
+    paths.push((path.startsWith("/") ? path : `${parent}/${path}`).replace(/:\w+/g, "x"));
+  }
+  return paths;
+}
+
 describe("rotas da Vercel", () => {
+  it("todas as rotas do router estão nas rotas da Vercel", () => {
+    // O /login sem perfil não é uma página: a Vercel responde 308 antes do SPA.
+    const paths = routerPaths().filter((p) => !new RegExp(LOGIN_REDIRECT.src).test(p));
+    expect(paths.length).toBeGreaterThan(10);
+    expect(paths.filter((p) => !isKnownSpaPath(p))).toEqual([]);
+  });
+
   it.each(KNOWN)("%s é uma rota da app (200)", (path) => expect(isKnownSpaPath(path)).toBe(true));
   it.each(UNKNOWN)("%s não existe (404)", (path) => expect(isKnownSpaPath(path)).toBe(false));
 
