@@ -44,6 +44,10 @@ describe("Import CSV", () => {
     ]);
   });
 
+  it("um cabeçalho com \"E-mail\" também se salta", () => {
+    expect(readImport("First name;Last name;E-mail;Password\nAna;Silva;ana@example.com;Welcome2026", COHORT).map((r) => [r.line, r.error])).toEqual([[2, null]]);
+  });
+
   it("o número da linha é o do ficheiro, mesmo com linhas em branco pelo meio", () => {
     const text = ["", "First name,Last name,Email,Password", "", "Ana,Silva,ana@example.com,Welcome2026", "", "", "Rui,Costa,not-an-email,Welcome2026"].join("\n");
     expect(readImport(text, COHORT).map((r) => [r.line, r.error])).toEqual([

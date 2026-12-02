@@ -105,6 +105,10 @@ As passwords usam argon2id com os parâmetros mínimos da OWASP (19 MiB, 2 itera
 
 **Notas: guardar automático.** O botão Save saiu: o editor guarda 800 ms depois da última tecla, ao sair de um campo, ao esconder o separador e antes de mudar de página (o blocker espera pela gravação e só pede para descartar se ela falhar ou faltar o título). Usa o mesmo PATCH com só os campos mudados, e o título compara-se sem espaços à volta, para o guardar não cortar um espaço a meio de escrever. Um rascunho reposto do `sessionStorage` não se guarda sozinho (pode ser mais velho do que o servidor): guarda-se quando o aluno escreve ou carrega em "Keep them". O leitor de ecrã ouve "Note saved" ou o erro uma vez por gravação, não a cada tecla. O Delete passou para um menu "⋯" e continua com confirmação: desfazer pedia uma reposição no servidor, que não existe.
 
+**Notas: outro separador e o update otimista (auditoria de dezembro).**
+- A nota aberta volta a ser pedida quando se volta ao separador (`refetchOnWindowFocus` no `useNote`, como a lista já fazia). Antes o editor ficava com o texto antigo e a escrita seguinte gravava-o por cima do que outro separador tinha guardado. Com alterações por guardar, o formulário fica como está. Um pedido da nota que ainda vá a caminho é cancelado quando uma gravação termina, para não chegar depois com o texto de antes.
+- O update otimista das tarefas é só para a caixa "done". Editar o título ou o prazo espera pela resposta: com um prazo novo a tarefa mudava de grupo, a linha desmontava com o diálogo de editar aberto e, se a API falhasse, perdiam-se o erro e o texto. O preço é a lista só mudar depois de o servidor responder.
+
 ---
 
 ## 7. Respostas 404 (e não 403) para dados de outro aluno

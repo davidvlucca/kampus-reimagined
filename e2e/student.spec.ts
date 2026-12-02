@@ -218,6 +218,15 @@ test("se guardar a edição de uma tarefa falha, o diálogo fica aberto com o qu
   await expect(dialog.getByLabel("Due date")).toHaveValue("2099-01-01");
 });
 
+test("um duplo clique no Log out sai uma vez só, sem erro", async ({ page }) => {
+  await loginAs(page, "student");
+  await page.goto("/app");
+  await page.getByRole("button", { name: "Log out" }).filter({ visible: true }).dblclick();
+  await expect(page).toHaveURL(/\/login\/student$/);
+  await expect(page.getByText("You're logged out").first()).toBeVisible();
+  await expect(page.getByText("Couldn't log out")).toHaveCount(0);
+});
+
 test("com a sessão caída a meio, o pedido seguinte leva ao login com o aviso", async ({ page }) => {
   await loginAs(page, "student");
   await page.goto("/app/tasks");

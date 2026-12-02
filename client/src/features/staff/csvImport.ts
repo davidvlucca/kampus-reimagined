@@ -68,7 +68,7 @@ export function readImport(text: string, cohortId: string): ImportRow[] {
   const rows = splitCsv(text)
     .map((cells, i) => ({ cells, line: i + 1 }))
     .filter((r) => notEmpty(r.cells));
-  const hasHeader = rows[0]?.cells.some((c) => c.toLowerCase().replace(/\s/g, "") === "email") ?? false;
+  const hasHeader = rows[0]?.cells.some((c) => c.toLowerCase().replace(/[\s-]/g, "") === "email") ?? false;
   const seen = new Set<string>();
   return rows.slice(hasHeader ? 1 : 0).map(({ cells, line }) => {
     const [firstName = "", lastName = "", email = "", password = ""] = cells;

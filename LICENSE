@@ -19,12 +19,3 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
-
----
-
-Not covered by this license:
-
-- docs/antes/: screenshots of the 2023 Kampus app (a team project by Bruno
-  Carneiro, Andre Gomes and David Lucca at Ironhack), kept as documentation of
-  the original. Third-party images that appeared in them (tour scenery, guide
-  portraits and stock photos, found online with no license) are blurred.
