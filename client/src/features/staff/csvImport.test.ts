@@ -34,6 +34,16 @@ describe("Import CSV", () => {
     expect(rows[0]!.input).toEqual({ firstName: "Ana", lastName: "Silva", email: "ana.silva@example.com", password: "Welcome2026", cohortId: COHORT });
   });
 
+  it("uma coluna a mais é erro (uma vírgula na password cortava-a); entre aspas passa", () => {
+    const rows = readImport(['Ana,Silva,ana@example.com,Welcome1,2026', 'Rui,Costa,rui@example.com,"Welcome1,2026"', "Eva,Lopes,eva@example.com,Welcome2026,"].join("\n"), COHORT);
+    expect(rows.map((r) => [r.error, r.input?.password])).toEqual([
+      ["Too many columns: put a password with a comma in quotes", undefined],
+      [null, "Welcome1,2026"],
+      // Um separador a mais no fim da linha não é uma coluna.
+      [null, "Welcome2026"],
+    ]);
+  });
+
   it("o número da linha é o do ficheiro, mesmo com linhas em branco pelo meio", () => {
     const text = ["", "First name,Last name,Email,Password", "", "Ana,Silva,ana@example.com,Welcome2026", "", "", "Rui,Costa,not-an-email,Welcome2026"].join("\n");
     expect(readImport(text, COHORT).map((r) => [r.line, r.error])).toEqual([

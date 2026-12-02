@@ -253,9 +253,14 @@ export function taskReminder(task: Assignment, sender: Sender, origin: string, n
   };
 }
 
-/** Um lembrete a vários alunos (em BCC): entrar na Kampus e ver o que está em atraso. */
-export function groupReminder(overdue: Assignment[], sender: Sender, origin: string, now: Date = new Date()): Mail {
+/**
+ * Um lembrete a vários alunos (em BCC): entrar na Kampus e ver o que está em atraso. As tarefas
+ * em atraso só vão na lista se todos forem da mesma turma: com várias, cada aluno lia as das outras.
+ */
+export function groupReminder(rows: { student: StudentRow; progress: StudentProgress }[], sender: Sender, origin: string, now: Date = new Date()): Mail {
   const today = localDateKey(now);
+  const oneCohort = new Set(rows.map((r) => r.student.cohort?.id)).size === 1;
+  const overdue = oneCohort ? [...new Map(rows.flatMap((r) => r.progress.overdue).map((a) => [a.id, a])).values()] : [];
   const lines = ["Hi,", "", `A quick reminder to sign in to Kampus and check your cohort tasks: ${origin}/app/tasks`, ""];
   if (overdue.length > 0) lines.push("These are past their due date:", ...overdue.map((a) => taskLine(a, today)), "");
   lines.push(...signature(sender));

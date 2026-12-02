@@ -74,6 +74,8 @@ export function readImport(text: string, cohortId: string): ImportRow[] {
     const [firstName = "", lastName = "", email = "", password = ""] = cells;
     const base = { line, firstName, lastName, email };
     if (cells.length < 4) return { ...base, error: "Needs 4 columns: first name, last name, email, password", input: null };
+    // Uma vírgula dentro da password partia-a em duas células e a segunda perdia-se sem aviso.
+    if (cells.slice(4).some((c) => c !== "")) return { ...base, error: "Too many columns: put a password with a comma in quotes", input: null };
     const parsed = createStudentSchema.safeParse({ firstName, lastName, email, password, cohortId });
     if (!parsed.success) {
       const issue = parsed.error.issues[0]!;

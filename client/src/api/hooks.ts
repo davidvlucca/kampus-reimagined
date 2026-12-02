@@ -189,6 +189,8 @@ export function useNote(id: string | undefined) {
     queryKey: keys.note(id ?? ""),
     queryFn: async () => (await api<{ note: Note }>(`/notes/${id}`)).note,
     enabled: Boolean(id),
+    // Como a lista: sem isto o editor ficava com o texto antigo e a escrita seguinte pisava o que outro separador guardou.
+    refetchOnWindowFocus: true,
   });
 }
 
@@ -206,6 +208,8 @@ export function useUpdateNote() {
     mutationFn: async ({ id, ...input }: UpdateNoteInput & { id: string }) =>
       (await api<{ note: Note }>(`/notes/${id}`, { method: "PATCH", body: input })).note,
     onSuccess: async (note) => {
+      // Um pedido da nota a meio (ao voltar ao separador) podia chegar depois, com o texto de antes desta gravação.
+      await qc.cancelQueries({ queryKey: keys.note(note.id), exact: true });
       qc.setQueryData(keys.note(note.id), note);
       // Só a cache: voltar a pedir a lista a cada gravação automática descarregava todas as notas, com o texto todo.
       // A editada passa para cima, como no servidor (por data de edição).

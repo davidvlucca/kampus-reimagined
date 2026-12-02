@@ -4,6 +4,7 @@ import {
   byUrgency,
   cohortSummary,
   cohortTiming,
+  groupReminder,
   isWeekZero,
   mailto,
   matchesFilter,
@@ -144,6 +145,19 @@ describe("lembretes por email", () => {
     const mail = studentReminder(s, studentProgress(s, TASKS, NOW), UX, sender, "https://kampus.test", NOW);
     expect(mail.subject).toBe("A quick reminder");
     expect(mail.body).toContain("https://kampus.test/login/student");
+  });
+
+  it("o lembrete em grupo só lista as tarefas em atraso se todos forem da mesma turma, sem repetir", () => {
+    const row = (s: StudentRow) => ({ student: s, progress: studentProgress(s, TASKS, NOW) });
+    const ana = row(student({ id: "s1" }));
+    const eva = row(student({ id: "s2" }));
+    const rui = row(student({ id: "s3", cohort: { id: UX.id, name: UX.name } }));
+    const same = groupReminder([ana, eva], sender, "https://kampus.test", NOW).body;
+    expect(same.match(/- Task a /g)).toHaveLength(1);
+    // Com duas turmas, a Ana lia a tarefa da turma do Rui (e vice-versa): fica só o link.
+    const mixed = groupReminder([ana, rui], sender, "https://kampus.test", NOW).body;
+    expect(mixed).not.toContain("- Task");
+    expect(mixed).toContain("https://kampus.test/app/tasks");
   });
 
   it("o mailto codifica tudo, com CRLF, e o BCC esconde os endereços", () => {
