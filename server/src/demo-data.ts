@@ -86,15 +86,18 @@ const slug = (s: string) =>
 export interface SeedOptions {
   /** "Hoje" do seed, YYYY-MM-DD. */
   today?: string;
+  /** O instante do seed (por omissão, agora): nenhum carimbo calculado aqui fica depois dele. */
+  now?: Date;
   /** Hash de DEMO_PASSWORD já calculado (o resetDemo calcula-o fora da transação). */
   passwordHash?: string;
 }
 
 export async function seedDatabase(db: Db, options: SeedOptions = {}) {
   const today = options.today ?? localDateKey(new Date());
-  // Meio-dia de "hoje" em UTC como base dos carimbos de data/hora.
-  const noon = new Date(`${today}T12:00:00Z`).getTime();
-  const hoursAgo = (h: number) => new Date(noon - h * 60 * 60 * 1000);
+  // Meio-dia de "hoje" em UTC como base dos carimbos de data/hora, ou o instante do seed se for
+  // antes: a reposição diária corre às 04:00 UTC e um login "há 1 hora" ficava no futuro.
+  const base = Math.min(new Date(`${today}T12:00:00Z`).getTime(), (options.now ?? new Date()).getTime());
+  const hoursAgo = (h: number) => new Date(base - h * 60 * 60 * 1000);
 
   const passwordHash = options.passwordHash ?? (await hashPassword(DEMO_PASSWORD));
 
